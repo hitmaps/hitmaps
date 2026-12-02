@@ -634,7 +634,9 @@ function toggleDraw(state) {
     } else {
         map.pm.enableDraw(state, {
             snappable: false,
-            snapDistance: 0
+            snapDistance: 0,
+            // Double-click closes the shape and turns off double-click zoom while drawing.
+            finishOn: 'dblclick'
         });
         polyActive.value = true;
     }
@@ -663,9 +665,23 @@ function onEnableDisguiseRegionCreation(regionType) {
     toggleDraw('Polygon');
 }
 function initDraw(e) {
-    e.workingLayer.on('pm:vertexadded', e => {
-        vertices.push([e.latlng.lat, e.latlng.lng])
-    });
+    e.workingLayer.on('pm:vertexadded', onVertexAdded);
+}
+function onVertexAdded(event) {
+    vertices.push([event.latlng.lat, event.latlng.lng]);
+
+    const element = event.marker && event.marker.getElement();
+    if (!element) {
+        return;
+    }
+
+    // Geoman's vertex dots sit above the map and swallow clicks, so a new point
+    // cannot land inside an existing dot. Let those clicks through.
+    // The first dot stays clickable: that click closes the polygon.
+    const placedCount = event.workingLayer.getLatLngs().flat().length;
+    if (placedCount > 1) {
+        element.style.pointerEvents = 'none';
+    }
 }
 function pmLayer(e) {
     workingLayer = e.layer;
