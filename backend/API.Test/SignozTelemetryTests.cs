@@ -38,6 +38,23 @@ public class SignozTelemetryTests
         Assert.That(registrations, Does.Contain("OpenTelemetry.Metrics.MeterProvider"));
     }
 
+    [Test]
+    public void ItUsesTheStandardExporterVariableWhenTheAppSettingIsBlank()
+    {
+        var builder = WebApplication.CreateBuilder();
+        builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["Signoz:Endpoint"] = "",
+            ["OTEL_EXPORTER_OTLP_ENDPOINT"] = "http://127.0.0.1:9"
+        });
+
+        builder.AddSignozTelemetry();
+
+        var registrations = TelemetryRegistrations(builder.Services);
+        Assert.That(registrations, Does.Contain("OpenTelemetry.Trace.TracerProvider"));
+        Assert.That(registrations, Does.Contain("OpenTelemetry.Metrics.MeterProvider"));
+    }
+
     private static string[] TelemetryRegistrations(IServiceCollection services)
     {
         return services
