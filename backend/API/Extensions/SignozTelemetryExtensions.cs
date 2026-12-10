@@ -49,28 +49,44 @@ public static class SignozTelemetryExtensions
                 })
                 .AddHttpClientInstrumentation(options => { options.RecordException = true; })
                 .AddSqlClientInstrumentation(options => { options.RecordException = true; })
-                .AddOtlpExporter(options => ConfigureExporter(options, endpointUri)))
+                .AddOtlpExporter(options => ConfigureExporter(options, endpointUri, "/v1/traces")))
             .WithMetrics(metrics => metrics
                 .AddAspNetCoreInstrumentation()
                 .AddHttpClientInstrumentation()
                 .AddRuntimeInstrumentation()
                 .AddSqlClientInstrumentation()
-                .AddOtlpExporter(options => ConfigureExporter(options, endpointUri)));
+                .AddOtlpExporter(options => ConfigureExporter(options, endpointUri, "/v1/metrics")));
 
         builder.Logging.AddOpenTelemetry(logging =>
         {
             logging.IncludeFormattedMessage = true;
             logging.IncludeScopes = true;
-            logging.AddOtlpExporter(options => ConfigureExporter(options, endpointUri));
+            logging.AddOtlpExporter(options => ConfigureExporter(options, endpointUri, "/v1/logs"));
         });
 
         return builder;
     }
 
-    private static void ConfigureExporter(OtlpExporterOptions options, Uri endpoint)
+    private static void ConfigureExporter(OtlpExporterOptions options, Uri endpoint, string signalPath)
     {
-        options.Endpoint = endpoint;
+        // Setting Endpoint in code turns off the exporter's automatic
+        // /v1/traces, /v1/metrics, and /v1/logs suffixes. The collector
+        // rejects a post to the bare address, and that failure is not
+        // written to the application log.
         options.Protocol = OtlpExportProtocol.HttpProtobuf;
+        options.Endpoint = WithSignalPath(endpoint, signalPath);
+    }
+
+    internal static Uri WithSignalPath(Uri endpoint, string signalPath)
+    {
+        var absolutePath = endpoint.AbsolutePath.TrimEnd('/');
+        var normalizedSignalPath = signalPath.TrimEnd('/');
+        if (absolutePath.EndsWith(normalizedSignalPath, StringComparison.OrdinalIgnoreCase))
+            return endpoint;
+
+        var builder = new UriBuilder(endpoint);
+        builder.Path = builder.Path.TrimEnd('/') + signalPath;
+        return builder.Uri;
     }
 
     private static string? FirstConfigured(params string?[] values)

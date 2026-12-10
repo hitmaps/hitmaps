@@ -39,6 +39,32 @@ public class SignozTelemetryTests
     }
 
     [Test]
+    public void ItAddsTheCollectorSignalPath()
+    {
+        var endpoint = new Uri("http://operations-signoz-hrg4gf-otel-collector-1:4318");
+
+        Assert.That(
+            SignozTelemetryExtensions.WithSignalPath(endpoint, "/v1/traces").AbsoluteUri,
+            Is.EqualTo("http://operations-signoz-hrg4gf-otel-collector-1:4318/v1/traces"));
+        Assert.That(
+            SignozTelemetryExtensions.WithSignalPath(endpoint, "/v1/metrics").AbsoluteUri,
+            Is.EqualTo("http://operations-signoz-hrg4gf-otel-collector-1:4318/v1/metrics"));
+        Assert.That(
+            SignozTelemetryExtensions.WithSignalPath(endpoint, "/v1/logs").AbsoluteUri,
+            Is.EqualTo("http://operations-signoz-hrg4gf-otel-collector-1:4318/v1/logs"));
+    }
+
+    [Test]
+    public void ItLeavesAnAddressThatAlreadyHasTheSignalPath()
+    {
+        var endpoint = new Uri("http://operations-signoz-hrg4gf-otel-collector-1:4318/v1/traces");
+
+        Assert.That(
+            SignozTelemetryExtensions.WithSignalPath(endpoint, "/v1/traces").AbsoluteUri,
+            Is.EqualTo("http://operations-signoz-hrg4gf-otel-collector-1:4318/v1/traces"));
+    }
+
+    [Test]
     public void ItUsesTheStandardExporterVariableWhenTheAppSettingIsBlank()
     {
         var builder = WebApplication.CreateBuilder();
