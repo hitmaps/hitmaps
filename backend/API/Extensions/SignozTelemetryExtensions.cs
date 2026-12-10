@@ -16,10 +16,7 @@ public static class SignozTelemetryExtensions
         var endpoint = FirstConfigured(
             builder.Configuration["Signoz:Endpoint"],
             builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"])?.TrimEnd('/');
-        var ingestionKey = FirstConfigured(
-            builder.Configuration["Signoz:IngestionKey"],
-            builder.Configuration["SIGNOZ_INGESTION_KEY"]);
-        if (endpoint is null || ingestionKey is null)
+        if (endpoint is null)
             return builder;
 
         if (!Uri.TryCreate(endpoint, UriKind.Absolute, out var endpointUri)
@@ -52,29 +49,28 @@ public static class SignozTelemetryExtensions
                 })
                 .AddHttpClientInstrumentation(options => { options.RecordException = true; })
                 .AddSqlClientInstrumentation(options => { options.RecordException = true; })
-                .AddOtlpExporter(options => ConfigureExporter(options, endpointUri, ingestionKey)))
+                .AddOtlpExporter(options => ConfigureExporter(options, endpointUri)))
             .WithMetrics(metrics => metrics
                 .AddAspNetCoreInstrumentation()
                 .AddHttpClientInstrumentation()
                 .AddRuntimeInstrumentation()
                 .AddSqlClientInstrumentation()
-                .AddOtlpExporter(options => ConfigureExporter(options, endpointUri, ingestionKey)));
+                .AddOtlpExporter(options => ConfigureExporter(options, endpointUri)));
 
         builder.Logging.AddOpenTelemetry(logging =>
         {
             logging.IncludeFormattedMessage = true;
             logging.IncludeScopes = true;
-            logging.AddOtlpExporter(options => ConfigureExporter(options, endpointUri, ingestionKey));
+            logging.AddOtlpExporter(options => ConfigureExporter(options, endpointUri));
         });
 
         return builder;
     }
 
-    private static void ConfigureExporter(OtlpExporterOptions options, Uri endpoint, string ingestionKey)
+    private static void ConfigureExporter(OtlpExporterOptions options, Uri endpoint)
     {
         options.Endpoint = endpoint;
         options.Protocol = OtlpExportProtocol.HttpProtobuf;
-        options.Headers = "signoz-ingestion-key=" + Uri.EscapeDataString(ingestionKey);
     }
 
     private static string? FirstConfigured(params string?[] values)

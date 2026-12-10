@@ -9,13 +9,12 @@ namespace API.Test;
 public class SignozTelemetryTests
 {
     [Test]
-    public void ItStaysOffWithoutAnIngestionKey()
+    public void ItStaysOffWithoutAnEndpoint()
     {
         var builder = WebApplication.CreateBuilder();
         builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
         {
-            ["Signoz:Endpoint"] = "https://otel.hitmaps.com",
-            ["Signoz:IngestionKey"] = ""
+            ["Signoz:Endpoint"] = ""
         });
 
         builder.AddSignozTelemetry();
@@ -24,13 +23,12 @@ public class SignozTelemetryTests
     }
 
     [Test]
-    public void ItRegistersTracingWhenEndpointAndKeyAreSet()
+    public void ItRegistersTracingWhenAnEndpointIsSet()
     {
         var builder = WebApplication.CreateBuilder();
         builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
         {
-            ["Signoz:Endpoint"] = "http://127.0.0.1:9",
-            ["Signoz:IngestionKey"] = "test-key"
+            ["Signoz:Endpoint"] = "http://127.0.0.1:9"
         });
 
         builder.AddSignozTelemetry();
