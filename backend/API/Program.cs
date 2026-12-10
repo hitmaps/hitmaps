@@ -6,6 +6,7 @@ using API.BusinessLogic.Discord;
 using API.BusinessLogic.Firebase;
 using API.BusinessLogic.X;
 using API.Controllers;
+using API.Extensions;
 using API.Filters;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Mvc.ApplicationParts;
@@ -116,6 +117,7 @@ public partial class Program
             builder.Services.AddHangfire(configuration => configuration
                 .SetDataCompatibilityLevel(CompatibilityLevel.Version_170)
                 .UseFilter(new AutomaticRetryAttribute { Attempts = 0 })
+                .UseFilter(new HangfireTelemetryFilter())
                 .UseSimpleAssemblyNameTypeSerializer()
                 .UseRecommendedSerializerSettings()
                 .UseSqlServerStorage(hitmapsConnectionString, new SqlServerStorageOptions
@@ -129,6 +131,8 @@ public partial class Program
                 }));
             builder.Services.AddHangfireServer();
         }
+
+        builder.AddSignozTelemetry();
 
         /*ConfigureRollbarInfrastructure();
         builder.Services.AddRollbarLogger(loggerOptions =>
