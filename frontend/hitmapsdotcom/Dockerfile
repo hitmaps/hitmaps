@@ -6,6 +6,8 @@ WORKDIR /app
 COPY package* ./
 RUN npm ci
 COPY . ./
+# Optional picture address. Leave it unset to keep the usual menu background.
+ARG NUXT_PUBLIC_HOMEPAGE_BACKGROUND
 RUN npm run build
 
 # Copy nuxt build to here

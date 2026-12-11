@@ -122,7 +122,9 @@ export default defineNuxtConfig({
         public: {
             apiDomain: process.env.API_DOMAIN,
             firebaseEnvironment: process.env.FIREBASE_ENVIRONMENT,
-            tournamentsDomain: process.env.TOURNAMENTS_DOMAIN
+            tournamentsDomain: process.env.TOURNAMENTS_DOMAIN,
+            // Set NUXT_PUBLIC_HOMEPAGE_BACKGROUND when building the site. A blank value keeps the menu picture.
+            homepageBackground: process.env.NUXT_PUBLIC_HOMEPAGE_BACKGROUND || 'https://media.hitmaps.com/img/hitman3/backgrounds/menu_bg.jpg'
         }
     },
     hooks: {
