@@ -359,79 +359,36 @@ const homepageInfo = ref(null);
 const defaultHomepageBackground = "https://media.hitmaps.com/img/hitman3/backgrounds/menu_bg.jpg";
 
 function safeHomepageBackground(value) {
-    if (typeof value !== "string") {
+    if (typeof value !== "string" || value.trim() === "") {
         return defaultHomepageBackground;
     }
 
+    const candidate = value.trim();
     let url;
     try {
-        url = new URL(value);
+        url = new URL(candidate);
     } catch {
         return defaultHomepageBackground;
     }
 
-    if (url.protocol !== "https:" || url.username || url.password || /[\s"'()\\<>]/.test(value)) {
+    if (url.protocol !== "https:" || url.username || url.password || /[\s"'()\\<>]/.test(candidate)) {
         return defaultHomepageBackground;
     }
 
-    return value;
+    return candidate;
 }
 
-const shownBackground = ref(null);
-let appliedBackground = null;
-
-const homepageBackgroundStyle = computed(() => ({
-    backgroundColor: "#000",
-    backgroundImage: shownBackground.value ? `url("${shownBackground.value}")` : "none",
-    backgroundRepeat: "no-repeat",
-    backgroundPosition: "center center",
-    backgroundAttachment: "fixed",
+const homepageBackgroundStyle = {
+    background: `url("${safeHomepageBackground(config.public.homepageBackground)}") no-repeat center center fixed`,
     backgroundSize: "cover"
-}));
-
-function showBackgroundWhenReady(url) {
-    if (appliedBackground === url && shownBackground.value === url) {
-        return;
-    }
-
-    appliedBackground = url;
-    if (!import.meta.client) {
-        return;
-    }
-
-    const image = new Image();
-    const finish = () => {
-        if (appliedBackground === url) {
-            shownBackground.value = url;
-        }
-    };
-    image.onload = finish;
-    image.onerror = () => {
-        if (appliedBackground !== url || url === defaultHomepageBackground) {
-            return;
-        }
-        showBackgroundWhenReady(defaultHomepageBackground);
-    };
-    image.src = url;
-    if (image.complete && image.naturalWidth > 0) {
-        finish();
-    }
-}
-
-const { data: homepageData, pending: gamesPending, status: homepageStatus } = await useFetch(`${config.public.apiDomain}/api/web/home`, {
+};
+const { data: homepageData, pending: gamesPending } = await useFetch(`${config.public.apiDomain}/api/web/home`, {
     lazy: true,
     server: false
 });
 watch(homepageData, (newData) => {
     homepageInfo.value = newData;
-});
-watch(homepageStatus, (status) => {
-    if (status === "success") {
-        showBackgroundWhenReady(safeHomepageBackground(homepageData.value?.backgroundUrl));
-    } else if (status === "error") {
-        showBackgroundWhenReady(defaultHomepageBackground);
-    }
-}, { immediate: true });
+})
 
 const tournamentsInfo = ref(new TournamentsInfo());
 const { pending: tournamentPending, data: tournamentData } = await useLazyFetch(`${config.public.tournamentsDomain}/api/hitmaps-homepage-info`, {
