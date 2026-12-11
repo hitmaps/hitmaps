@@ -4,7 +4,7 @@
     </Head>
     <div
         class="content"
-        style="background: url('https://media.hitmaps.com/img/hitman3/backgrounds/menu_bg.jpg') no-repeat center center fixed; background-size: cover"
+        :style="homepageBackgroundStyle"
     >
         <home-navbar/>
         <header class="container-fluid">
@@ -356,6 +356,37 @@ import {useLazyFetch} from "#app";
 const config = useRuntimeConfig();
 const { t } = useI18n();
 const homepageInfo = ref(null);
+const defaultHomepageBackground = "https://media.hitmaps.com/img/hitman3/backgrounds/menu_bg.jpg";
+
+function safeHomepageBackground(value) {
+    if (typeof value !== "string") {
+        return defaultHomepageBackground;
+    }
+
+    let url;
+    try {
+        url = new URL(value);
+    } catch {
+        return defaultHomepageBackground;
+    }
+
+    if (url.protocol !== "https:" || url.username || url.password || /[\s"'()\\<>]/.test(value)) {
+        return defaultHomepageBackground;
+    }
+
+    return value;
+}
+
+const homepageBackgroundStyle = computed(() => {
+    const image = safeHomepageBackground(homepageInfo.value?.backgroundUrl);
+    return {
+        backgroundImage: `url("${image}")`,
+        backgroundRepeat: "no-repeat",
+        backgroundPosition: "center center",
+        backgroundAttachment: "fixed",
+        backgroundSize: "cover"
+    };
+});
 const { data: homepageData, pending: gamesPending } = await useFetch(`${config.public.apiDomain}/api/web/home`, {
     lazy: true,
     server: false
