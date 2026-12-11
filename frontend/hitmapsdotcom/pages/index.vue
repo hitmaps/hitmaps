@@ -377,23 +377,61 @@ function safeHomepageBackground(value) {
     return value;
 }
 
-const homepageBackgroundStyle = computed(() => {
-    const image = safeHomepageBackground(homepageInfo.value?.backgroundUrl);
-    return {
-        backgroundImage: `url("${image}")`,
-        backgroundRepeat: "no-repeat",
-        backgroundPosition: "center center",
-        backgroundAttachment: "fixed",
-        backgroundSize: "cover"
+const shownBackground = ref(null);
+let appliedBackground = null;
+
+const homepageBackgroundStyle = computed(() => ({
+    backgroundColor: "#000",
+    backgroundImage: shownBackground.value ? `url("${shownBackground.value}")` : "none",
+    backgroundRepeat: "no-repeat",
+    backgroundPosition: "center center",
+    backgroundAttachment: "fixed",
+    backgroundSize: "cover"
+}));
+
+function showBackgroundWhenReady(url) {
+    if (appliedBackground === url && shownBackground.value === url) {
+        return;
+    }
+
+    appliedBackground = url;
+    if (!import.meta.client) {
+        return;
+    }
+
+    const image = new Image();
+    const finish = () => {
+        if (appliedBackground === url) {
+            shownBackground.value = url;
+        }
     };
-});
-const { data: homepageData, pending: gamesPending } = await useFetch(`${config.public.apiDomain}/api/web/home`, {
+    image.onload = finish;
+    image.onerror = () => {
+        if (appliedBackground !== url || url === defaultHomepageBackground) {
+            return;
+        }
+        showBackgroundWhenReady(defaultHomepageBackground);
+    };
+    image.src = url;
+    if (image.complete && image.naturalWidth > 0) {
+        finish();
+    }
+}
+
+const { data: homepageData, pending: gamesPending, status: homepageStatus } = await useFetch(`${config.public.apiDomain}/api/web/home`, {
     lazy: true,
     server: false
 });
 watch(homepageData, (newData) => {
     homepageInfo.value = newData;
-})
+});
+watch(homepageStatus, (status) => {
+    if (status === "success") {
+        showBackgroundWhenReady(safeHomepageBackground(homepageData.value?.backgroundUrl));
+    } else if (status === "error") {
+        showBackgroundWhenReady(defaultHomepageBackground);
+    }
+}, { immediate: true });
 
 const tournamentsInfo = ref(new TournamentsInfo());
 const { pending: tournamentPending, data: tournamentData } = await useLazyFetch(`${config.public.tournamentsDomain}/api/hitmaps-homepage-info`, {
