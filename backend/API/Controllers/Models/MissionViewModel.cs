@@ -57,6 +57,9 @@ public class MissionViewModel
                 case "Ghost Mode":
                     retVal = "versus";
                     break;
+                case "Elusive Target":
+                    retVal = "elusive";
+                    break;
                 case "Prologue":
                 case "Bonus Mission":
                 case "Patient Zero":
