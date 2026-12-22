@@ -182,23 +182,35 @@
                             </a>
                         </alert>
                         <p>{{ $t('custom-game-modes.ghost-mode.maps') }}</p>
-                        <div class="row">
-                            <div class="col">
-                                <p><b>HITMAN™ 2</b></p>
-                                <ul>
-                                    <li>Miami</li>
-                                    <li>Santa Fortuna</li>
-                                </ul>
-                            </div>
-                            <div class="col">
-                                <p><b>HITMAN™ World of Assassination</b></p>
-                                <ul>
-                                    <li>Hawke's Bay</li>
-                                    <li>Miami</li>
-                                    <li>Santa Fortuna</li>
-                                </ul>
-                            </div>
-                        </div>
+                        <p><b>HITMAN™ 2</b></p>
+                        <ul>
+                            <li>Miami</li>
+                            <li>Santa Fortuna</li>
+                        </ul>
+                        <p><b>HITMAN™ World of Assassination</b></p>
+                        <ul class="map-list">
+                            <li>ICA Facility</li>
+                            <li>Paris</li>
+                            <li>Sapienza</li>
+                            <li>Marrakesh</li>
+                            <li>Bangkok</li>
+                            <li>Colorado</li>
+                            <li>Hokkaido</li>
+                            <li>Hawke's Bay</li>
+                            <li>Miami</li>
+                            <li>Santa Fortuna</li>
+                            <li>Mumbai</li>
+                            <li>Whittleton Creek</li>
+                            <li>Ambrose Island</li>
+                            <li>Isle of Sgàil</li>
+                            <li>New York</li>
+                            <li>Haven Island</li>
+                            <li>Dubai</li>
+                            <li>Dartmoor</li>
+                            <li>Berlin</li>
+                            <li>Chongqing</li>
+                            <li>Mendoza</li>
+                        </ul>
                     </div>
                 </div>
             </div>
@@ -822,6 +834,23 @@ header {
 
             ul.two-columns {
                 columns: 2;
+            }
+
+            ul.map-list {
+                columns: 1;
+                margin-bottom: 0;
+
+                li {
+                    break-inside: avoid;
+                }
+
+                @media (min-width: 576px) {
+                    columns: 2;
+                }
+
+                @media (min-width: 992px) {
+                    columns: 3;
+                }
             }
 
             .ghost-mode-image {
