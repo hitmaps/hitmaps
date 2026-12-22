@@ -63,6 +63,20 @@ namespace DataAccess.Migrations
                 oldType: "int",
                 oldNullable: true);
 
+            // Drop the disguise link before adding the variant link. SQL Server rejects
+            // two cascade paths that both delete DisguiseArea.
+            migrationBuilder.DropForeignKey(
+                name: "FK_DisguiseArea_Disguise_DisguiseId",
+                table: "DisguiseArea");
+
+            migrationBuilder.DropIndex(
+                name: "IX_DisguiseArea_DisguiseId",
+                table: "DisguiseArea");
+
+            migrationBuilder.DropColumn(
+                name: "DisguiseId",
+                table: "DisguiseArea");
+
             migrationBuilder.CreateIndex(
                 name: "IX_DisguiseArea_VariantId",
                 table: "DisguiseArea",
@@ -75,18 +89,6 @@ namespace DataAccess.Migrations
                 principalTable: "DisguiseVariant",
                 principalColumn: "Id",
                 onDelete: ReferentialAction.Cascade);
-
-            migrationBuilder.DropForeignKey(
-                name: "FK_DisguiseArea_Disguise_DisguiseId",
-                table: "DisguiseArea");
-
-            migrationBuilder.DropIndex(
-                name: "IX_DisguiseArea_DisguiseId",
-                table: "DisguiseArea");
-
-            migrationBuilder.DropColumn(
-                name: "DisguiseId",
-                table: "DisguiseArea");
         }
 
         /// <inheritdoc />
@@ -114,6 +116,18 @@ namespace DataAccess.Migrations
                 oldType: "int",
                 oldNullable: true);
 
+            migrationBuilder.DropForeignKey(
+                name: "FK_DisguiseArea_DisguiseVariant_VariantId",
+                table: "DisguiseArea");
+
+            migrationBuilder.DropIndex(
+                name: "IX_DisguiseArea_VariantId",
+                table: "DisguiseArea");
+
+            migrationBuilder.DropColumn(
+                name: "VariantId",
+                table: "DisguiseArea");
+
             migrationBuilder.CreateIndex(
                 name: "IX_DisguiseArea_DisguiseId",
                 table: "DisguiseArea",
@@ -126,18 +140,6 @@ namespace DataAccess.Migrations
                 principalTable: "Disguise",
                 principalColumn: "Id",
                 onDelete: ReferentialAction.Cascade);
-
-            migrationBuilder.DropForeignKey(
-                name: "FK_DisguiseArea_DisguiseVariant_VariantId",
-                table: "DisguiseArea");
-
-            migrationBuilder.DropIndex(
-                name: "IX_DisguiseArea_VariantId",
-                table: "DisguiseArea");
-
-            migrationBuilder.DropColumn(
-                name: "VariantId",
-                table: "DisguiseArea");
 
             migrationBuilder.DropTable(
                 name: "DisguiseVariant");
