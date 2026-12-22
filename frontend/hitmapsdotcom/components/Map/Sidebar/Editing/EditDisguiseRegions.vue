@@ -20,62 +20,69 @@
             </select>
         </div>
         <template v-if="currentDisguise !== null">
-            <p v-if="sortedVariants.length === 1">{{ $t('map.variant') }}: {{ sortedVariants[0].name }}</p>
-            <div v-else-if="sortedVariants.length > 1" class="search-box">
-                <label for="editor-scenario">{{ $t('map.variant') }}</label>
-                <select id="editor-scenario"
-                        class="form-select control-button"
-                        :value="currentDisguiseVariant ? currentDisguiseVariant.id : ''"
-                        @change="changeVariant">
-                    <option v-for="variant in sortedVariants" :key="variant.id" :value="variant.id">
-                        {{ variant.name }}
-                    </option>
-                </select>
-            </div>
-            <div class="editor-button" @click="openCreate">
-                <h3>
-                    <icon name="fa6-solid:circle-plus"/>
-                    {{ $t('map.new-variant') }}
-                </h3>
-                <p>{{ $t('map.create-variant-help') }}</p>
-            </div>
-            <div v-if="canReplaceAreas" class="editor-button" @click="openReplace">
-                <h3>
-                    <icon name="fa6-solid:copy"/>
-                    {{ $t('map.replace-variant-areas') }}
-                </h3>
-                <p>{{ $t('map.replace-variant-help') }}</p>
-            </div>
-            <div v-if="currentDisguiseVariant" class="editor-button" @click="openRename">
-                <h3>
-                    <icon name="fa6-solid:pencil"/>
-                    {{ $t('map.rename-variant') }}
-                </h3>
-            </div>
-            <div v-if="sortedVariants.length > 1" class="editor-button" @click="deleteScenario">
-                <h3>
-                    <icon name="fa6-solid:trash"/>
-                    {{ $t('map.delete-variant') }}
-                </h3>
-            </div>
-            <div class="editor-button"
-                 :class="drawingActive && drawingType === 'trespassing' ? 'selected' : ''"
-                 @click="initDraw('trespassing')">
-                <h3>
-                    <icon name="fa6-solid:circle-plus"/>
-                    {{ $t('map.add-trespassing-region') }}
-                </h3>
-                <p>{{ $t('map.toggle-trespassing-builder') }}</p>
-            </div>
-            <div class="editor-button"
-                 :class="drawingActive && drawingType === 'hostile' ? 'selected' : ''"
-                 @click="initDraw('hostile')">
-                <h3>
-                    <icon name="fa6-solid:circle-plus"/>
-                    {{ $t('map.add-hostile-region') }}
-                </h3>
-                <p>{{ $t('map.toggle-hostile-builder') }}</p>
-            </div>
+            <section class="menu-group variant-group">
+                <h4 id="variant-heading" class="group-label">{{ $t('map.variant-section') }}</h4>
+                <p v-if="sortedVariants.length === 1" class="current-name">{{ sortedVariants[0].name }}</p>
+                <div v-else-if="sortedVariants.length > 1" class="search-box">
+                    <label class="visually-hidden" for="editor-scenario">{{ $t('map.variant') }}</label>
+                    <select id="editor-scenario"
+                            class="form-select control-button"
+                            aria-labelledby="variant-heading"
+                            :value="currentDisguiseVariant ? currentDisguiseVariant.id : ''"
+                            @change="changeVariant">
+                        <option v-for="variant in sortedVariants" :key="variant.id" :value="variant.id">
+                            {{ variant.name }}
+                        </option>
+                    </select>
+                </div>
+                <div class="editor-button variant-action" @click="openCreate">
+                    <h3>
+                        <icon name="fa6-solid:circle-plus"/>
+                        {{ $t('map.new-variant') }}
+                    </h3>
+                    <p>{{ $t('map.create-variant-help') }}</p>
+                </div>
+                <div v-if="canReplaceAreas" class="editor-button variant-action" @click="openReplace">
+                    <h3>
+                        <icon name="fa6-solid:copy"/>
+                        {{ $t('map.replace-variant-areas') }}
+                    </h3>
+                    <p>{{ $t('map.replace-variant-help') }}</p>
+                </div>
+                <div v-if="currentDisguiseVariant" class="editor-button variant-action" @click="openRename">
+                    <h3>
+                        <icon name="fa6-solid:pencil"/>
+                        {{ $t('map.rename-variant') }}
+                    </h3>
+                </div>
+                <div v-if="sortedVariants.length > 1" class="editor-button variant-action" @click="deleteScenario">
+                    <h3>
+                        <icon name="fa6-solid:trash"/>
+                        {{ $t('map.delete-variant') }}
+                    </h3>
+                </div>
+            </section>
+            <section class="menu-group region-group">
+                <h4 class="group-label">{{ $t('map.region-section') }}</h4>
+                <div class="editor-button region-trespassing"
+                     :class="drawingActive && drawingType === 'trespassing' ? 'selected' : ''"
+                     @click="initDraw('trespassing')">
+                    <h3>
+                        <icon name="fa6-solid:circle-plus"/>
+                        {{ $t('map.add-trespassing-region') }}
+                    </h3>
+                    <p>{{ $t('map.toggle-trespassing-builder') }}</p>
+                </div>
+                <div class="editor-button region-hostile"
+                     :class="drawingActive && drawingType === 'hostile' ? 'selected' : ''"
+                     @click="initDraw('hostile')">
+                    <h3>
+                        <icon name="fa6-solid:circle-plus"/>
+                        {{ $t('map.add-hostile-region') }}
+                    </h3>
+                    <p>{{ $t('map.toggle-hostile-builder') }}</p>
+                </div>
+            </section>
         </template>
         <div v-else class="editor-button" @click="initCopyDisguiseModal">
             <h3>
@@ -84,7 +91,7 @@
             </h3>
             <p>{{ $t('map.click-to-copy-regions') }}</p>
         </div>
-        <div class="editor-button"
+        <div class="editor-button close-menu"
              @click="$emit('launch-editor', 'MENU')">
             <h3>
                 <icon name="fa6-solid:circle-xmark"/>
@@ -269,6 +276,80 @@ export default {
             opacity: 1;
             border-color: #fff;
         }
+
+        &.variant-action {
+            box-shadow: inset 5px 0 0 #c5cad3;
+        }
+
+        &.region-trespassing {
+            box-shadow: inset 5px 0 0 #ffe14a;
+        }
+
+        &.region-hostile {
+            box-shadow: inset 5px 0 0 #ff3b30;
+        }
+
+        &.close-menu {
+            padding: 12px 16px;
+            text-align: center;
+            background: transparent;
+            border-color: #fb0111;
+            margin-top: 18px;
+            opacity: 1;
+
+            h3 {
+                font-size: 1.05rem;
+                margin: 0;
+            }
+
+            &:hover {
+                background: #fb0111;
+                border-color: #fb0111;
+            }
+        }
+    }
+
+    .menu-group {
+        margin: 16px 0 8px;
+        padding: 12px 12px 4px;
+        border: 1px solid #3a3e44;
+        border-radius: 6px;
+
+        .group-label {
+            margin: 0 2px 10px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #aeb4be;
+        }
+
+        .current-name {
+            margin: -2px 2px 12px;
+            font-size: 1.05rem;
+            font-weight: 600;
+        }
+
+        .editor-button {
+            padding: 12px 14px 12px 18px;
+            opacity: 1;
+
+            h3 {
+                margin-bottom: 0.25rem;
+            }
+
+            p {
+                margin-bottom: 0;
+            }
+        }
+    }
+
+    .variant-group {
+        border-color: #6d7380;
+    }
+
+    .region-group {
+        border-color: #6a5a32;
     }
 }
 </style>

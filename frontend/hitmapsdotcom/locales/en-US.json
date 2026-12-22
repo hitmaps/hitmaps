@@ -366,6 +366,8 @@
         "hostile-area": "Hostile Area",
         "copy-disguise-areas": "Copy Disguise Areas",
         "variant": "Variant",
+        "variant-section": "This variant",
+        "region-section": "Regions",
         "new-variant": "New Variant",
         "create-variant-help": "Start a variant from a copy of an existing one.",
         "variant-name": "Variant name",
