@@ -71,7 +71,7 @@ public class DisguiseService : IDisguiseService
         var variant = SelectVariant(disguise, createDisguiseAreaModel.VariantId);
         if (variant == null)
         {
-            throw new DisguiseVariantException("That disguise has no scenario to draw on.");
+            throw new DisguiseVariantException("That disguise has no variant to draw on.");
         }
 
         var disguiseArea = new DisguiseArea
@@ -215,7 +215,7 @@ public class DisguiseService : IDisguiseService
             .First(x => x.Id == createDisguiseVariantModel.SourceVariantId);
         if (source.Disguise.Id != disguise.Id)
         {
-            throw new DisguiseVariantException("Copy a new scenario from a scenario of the same disguise.");
+            throw new DisguiseVariantException("Copy a new variant from a variant of the same disguise.");
         }
 
         var variant = new DisguiseVariant
@@ -235,7 +235,7 @@ public class DisguiseService : IDisguiseService
     {
         if (replaceDisguiseVariantAreasModel.SourceVariantId == replaceDisguiseVariantAreasModel.TargetVariantId)
         {
-            throw new DisguiseVariantException("Choose a different scenario to copy areas from.");
+            throw new DisguiseVariantException("Choose a different variant to copy areas from.");
         }
 
         var source = dbContext.DisguiseVariants
@@ -286,7 +286,7 @@ public class DisguiseService : IDisguiseService
             .First(x => x.Id == variantId);
         if (variant.Disguise.Variants.Count <= 1)
         {
-            throw new DisguiseVariantException("A disguise must keep at least one scenario.");
+            throw new DisguiseVariantException("A disguise must keep at least one variant.");
         }
 
         dbContext.Remove(variant);
@@ -338,12 +338,12 @@ public class DisguiseService : IDisguiseService
         var trimmed = name?.Trim() ?? "";
         if (trimmed.Length == 0)
         {
-            throw new DisguiseVariantException("Scenario name is required.");
+            throw new DisguiseVariantException("Variant name is required.");
         }
 
         if (trimmed.Length > 255)
         {
-            throw new DisguiseVariantException("Scenario name must be 255 characters or fewer.");
+            throw new DisguiseVariantException("Variant name must be 255 characters or fewer.");
         }
 
         return trimmed;
@@ -354,7 +354,7 @@ public class DisguiseService : IDisguiseService
         if (disguise.Variants.Any(x => x.Id != ignoreVariantId &&
                                        string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase)))
         {
-            throw new DisguiseVariantException("That disguise already has a scenario with this name.");
+            throw new DisguiseVariantException("That disguise already has a variant with this name.");
         }
     }
 }

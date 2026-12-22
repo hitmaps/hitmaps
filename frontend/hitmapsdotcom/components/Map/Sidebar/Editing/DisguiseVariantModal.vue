@@ -5,10 +5,10 @@
            tabindex="-1"
            role="dialog">
         <div v-if="mode === 'replace'" class="alert alert-warning">
-            {{ $t('map.replace-scenario-warning') }}
+            {{ $t('map.replace-variant-warning') }}
         </div>
         <div class="form-group" v-if="mode !== 'replace'">
-            <label for="scenario-name">{{ $t('map.scenario-name') }}</label>
+            <label for="scenario-name">{{ $t('map.variant-name') }}</label>
             <input id="scenario-name"
                    name="scenario-name"
                    class="form-control"
@@ -17,7 +17,7 @@
                    required>
         </div>
         <div class="form-group" v-if="mode !== 'rename'">
-            <label for="scenario-source">{{ $t('map.copy-from-scenario') }}</label>
+            <label for="scenario-source">{{ $t('map.copy-from-variant') }}</label>
             <select id="scenario-source"
                     name="scenario-source"
                     class="form-select"
@@ -70,12 +70,12 @@ export default {
     computed: {
         title() {
             if (this.mode === 'rename') {
-                return this.$t('map.rename-scenario');
+                return this.$t('map.rename-variant');
             }
             if (this.mode === 'replace') {
-                return this.$t('map.replace-scenario-areas');
+                return this.$t('map.replace-variant-areas');
             }
-            return this.$t('map.new-scenario');
+            return this.$t('map.new-variant');
         },
         sourceOptions() {
             const options = [];
@@ -120,17 +120,17 @@ export default {
             if (!this.currentDisguiseVariant) {
                 return;
             }
-            if (!window.confirm(this.$t('map.delete-scenario-warning'))) {
+            if (!window.confirm(this.$t('map.delete-variant-warning'))) {
                 return;
             }
             useAuthenticatedFetch(`${this.apiDomain}/api/disguise-variants/${this.currentDisguiseVariant.id}`, {
                 method: 'DELETE'
             }).then(() => {
                 this.$emit('deleted', this.currentDisguiseVariant.id);
-                this.$toastr.s('Scenario deleted.');
+                this.$toastr.s('Variant deleted.');
             }).catch(err => {
                 console.error(err);
-                this.$toastr.e('Failed to delete the scenario.');
+                this.$toastr.e('Failed to delete the variant.');
             });
         },
         submit() {
@@ -152,11 +152,11 @@ export default {
                 }
             }).then(resp => {
                 this.$emit('created', resp.data);
-                this.$toastr.s('Scenario created.');
+                this.$toastr.s('Variant created.');
                 this.hideModal();
             }).catch(err => {
                 console.error(err);
-                this.$toastr.e(this.errorMessage(err, 'Failed to create the scenario.'));
+                this.$toastr.e(this.errorMessage(err, 'Failed to create the variant.'));
             });
         },
         renameVariant() {
@@ -165,11 +165,11 @@ export default {
                 body: { name: this.name }
             }).then(resp => {
                 this.$emit('renamed', resp.data);
-                this.$toastr.s('Scenario renamed.');
+                this.$toastr.s('Variant renamed.');
                 this.hideModal();
             }).catch(err => {
                 console.error(err);
-                this.$toastr.e(this.errorMessage(err, 'Failed to rename the scenario.'));
+                this.$toastr.e(this.errorMessage(err, 'Failed to rename the variant.'));
             });
         },
         replaceAreas() {
@@ -181,11 +181,11 @@ export default {
                 }
             }).then(resp => {
                 this.$emit('replaced', resp.data);
-                this.$toastr.s('Scenario areas replaced.');
+                this.$toastr.s('Variant areas replaced.');
                 this.hideModal();
             }).catch(err => {
                 console.error(err);
-                this.$toastr.e(this.errorMessage(err, 'Failed to replace the scenario areas.'));
+                this.$toastr.e(this.errorMessage(err, 'Failed to replace the variant areas.'));
             });
         },
         errorMessage(err, fallback) {

@@ -44,13 +44,13 @@ public class DisguiseController : ApiControllerBase
         }
     }
 
-    /// <summary>Lists map regions for one disguise scenario.</summary>
+    /// <summary>Lists map regions for one disguise variant.</summary>
     /// <param name="game">Game slug. Present in the path for consistency; the disguise id selects the data.</param>
     /// <param name="location">Location slug. Present in the path for consistency.</param>
     /// <param name="mission">Mission slug. Present in the path for consistency.</param>
     /// <param name="disguiseId">Disguise id from the disguises endpoint.</param>
-    /// <param name="variantId">Scenario id from the disguise. Omit it to use the default scenario, which is the first one.</param>
-    /// <response code="200">Regions for that scenario. An unknown disguise or scenario id returns an empty list.</response>
+    /// <param name="variantId">Variant id from the disguise. Omit it to use the default variant, which is the first one.</param>
+    /// <response code="200">Regions for that variant. An unknown disguise or variant id returns an empty list.</response>
     [HttpGet]
     [Route("games/{game}/locations/{location}/missions/{mission}/disguise-areas/{disguiseId}")]
     [Tags("Disguises")]

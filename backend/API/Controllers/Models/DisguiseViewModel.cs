@@ -10,7 +10,7 @@ public class DisguiseViewModel
     public string Image { get; set; } = null!;
     public int Order { get; set; }
     public bool Suit { get; set; }
-    /// <summary>Scenarios for this disguise, in display order. The first one is the default. A disguise always has at least one.</summary>
+    /// <summary>Variants for this disguise, in display order. The first one is the default. A disguise always has at least one.</summary>
     public List<DisguiseVariantViewModel> Variants { get; set; } = new();
 
     public static DisguiseViewModel FromDbModel(Disguise disguise)

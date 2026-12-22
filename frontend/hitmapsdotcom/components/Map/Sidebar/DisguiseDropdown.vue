@@ -44,7 +44,7 @@
             </div>
         </div>
         <div v-if="scenarioChoices.length > 1" class="scenario-picker">
-            <label for="disguise-scenario">{{ $t('map.scenario') }}</label>
+            <label for="disguise-scenario">{{ $t('map.variant') }}</label>
             <select id="disguise-scenario"
                     class="form-select control-button"
                     :value="currentDisguiseVariant ? currentDisguiseVariant.id : ''"

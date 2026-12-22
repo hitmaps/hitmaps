@@ -20,9 +20,9 @@
             </select>
         </div>
         <template v-if="currentDisguise !== null">
-            <p v-if="sortedVariants.length === 1">{{ $t('map.scenario') }}: {{ sortedVariants[0].name }}</p>
+            <p v-if="sortedVariants.length === 1">{{ $t('map.variant') }}: {{ sortedVariants[0].name }}</p>
             <div v-else-if="sortedVariants.length > 1" class="search-box">
-                <label for="editor-scenario">{{ $t('map.scenario') }}</label>
+                <label for="editor-scenario">{{ $t('map.variant') }}</label>
                 <select id="editor-scenario"
                         class="form-select control-button"
                         :value="currentDisguiseVariant ? currentDisguiseVariant.id : ''"
@@ -35,27 +35,27 @@
             <div class="editor-button" @click="openCreate">
                 <h3>
                     <icon name="fa6-solid:circle-plus"/>
-                    {{ $t('map.new-scenario') }}
+                    {{ $t('map.new-variant') }}
                 </h3>
-                <p>{{ $t('map.create-scenario-help') }}</p>
+                <p>{{ $t('map.create-variant-help') }}</p>
             </div>
             <div v-if="canReplaceAreas" class="editor-button" @click="openReplace">
                 <h3>
                     <icon name="fa6-solid:copy"/>
-                    {{ $t('map.replace-scenario-areas') }}
+                    {{ $t('map.replace-variant-areas') }}
                 </h3>
-                <p>{{ $t('map.replace-scenario-help') }}</p>
+                <p>{{ $t('map.replace-variant-help') }}</p>
             </div>
             <div v-if="currentDisguiseVariant" class="editor-button" @click="openRename">
                 <h3>
                     <icon name="fa6-solid:pencil"/>
-                    {{ $t('map.rename-scenario') }}
+                    {{ $t('map.rename-variant') }}
                 </h3>
             </div>
             <div v-if="sortedVariants.length > 1" class="editor-button" @click="deleteScenario">
                 <h3>
                     <icon name="fa6-solid:trash"/>
-                    {{ $t('map.delete-scenario') }}
+                    {{ $t('map.delete-variant') }}
                 </h3>
             </div>
             <div class="editor-button"

@@ -88,7 +88,7 @@ public class DisguiseVariantController : ApiControllerBase
             disguiseService.DeleteVariant(variantId);
             return Ok(new AuthenticatedViewModel<MessageResponse>
             {
-                Data = new MessageResponse { Message = "Scenario deleted." },
+                Data = new MessageResponse { Message = "Variant deleted." },
                 Token = authenticationService.RefreshToken(GetCurrentUserId())
             });
         }

@@ -7,7 +7,7 @@ public class DisguiseAreaViewModel
 {
     public int Id { get; set; }
     public int DisguiseId { get; set; }
-    /// <summary>Scenario these regions belong to.</summary>
+    /// <summary>Variant these regions belong to.</summary>
     public int VariantId { get; set; }
     public int Level { get; set; }
     /// <summary>Polygon corners as <c>latitude,longitude</c> strings.</summary>
