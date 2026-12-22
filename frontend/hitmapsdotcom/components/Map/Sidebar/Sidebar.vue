@@ -116,7 +116,9 @@
                                        :mission="mission"
                                        :disguises="disguises"
                                        :current-disguise="currentDisguise"
-                                       @disguise-selected="onDisguiseSelected" />
+                                       :current-disguise-variant="currentDisguiseVariant"
+                                       @disguise-selected="onDisguiseSelected"
+                                       @disguise-variant-selected="onDisguiseVariantSelected" />
                 </div>
                 <div class="collapse navbar-collapse" id="floors-and-layers-toggle">
                     <hide-select-all @hide-all="$emit('hide-all')" @show-all="$emit('show-all')" />
@@ -149,11 +151,17 @@
             <edit-disguise-regions v-if="editorState === 'DISGUISE-REGIONS'"
                                    :drawing-active="drawingActive"
                                    :current-disguise="currentDisguise"
+                                   :current-disguise-variant="currentDisguiseVariant"
                                    :disguises="disguises"
                                    @disguise-selected="onDisguiseSelected"
+                                   @disguise-variant-selected="onDisguiseVariantSelected"
                                    @enable-region-creation="onEnableRegionCreation"
                                    @launch-editor="onLaunchEditor"
-                                   @replace-disguise-areas="onReplaceDisguiseAreas" />
+                                   @disguises-copied="onDisguisesCopied"
+                                   @variant-created="onVariantCreated"
+                                   @variant-renamed="onVariantRenamed"
+                                   @variant-deleted="onVariantDeleted"
+                                   @replace-variant-areas="onReplaceVariantAreas" />
         </div>
         <locale-modal ref="localeModal" flag-size="hidden" />
     </nav>
@@ -181,6 +189,7 @@ export default {
         editorState: String,
         drawingActive: Boolean,
         currentDisguise: Object,
+        currentDisguiseVariant: Object,
         currentVariant: Object
     },
     setup() {
@@ -290,11 +299,26 @@ export default {
         onDisguiseSelected(disguise) {
             this.$emit('disguise-selected', disguise);
         },
+        onDisguiseVariantSelected(variant) {
+            this.$emit('disguise-variant-selected', variant);
+        },
         onEnableRegionCreation(regionType) {
             this.$emit('enable-region-creation', regionType);
         },
-        onReplaceDisguiseAreas(disguiseAreas) {
-            this.$emit('replace-disguise-areas', disguiseAreas);
+        onDisguisesCopied(result) {
+            this.$emit('disguises-copied', result);
+        },
+        onVariantCreated(variant) {
+            this.$emit('variant-created', variant);
+        },
+        onVariantRenamed(variant) {
+            this.$emit('variant-renamed', variant);
+        },
+        onVariantDeleted(variantId) {
+            this.$emit('variant-deleted', variantId);
+        },
+        onReplaceVariantAreas(areas) {
+            this.$emit('replace-variant-areas', areas);
         },
         onChangeFloor(floorNumber) {
             this.$emit('change-floor', floorNumber);

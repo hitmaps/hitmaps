@@ -43,6 +43,17 @@
                 </div>
             </div>
         </div>
+        <div v-if="scenarioChoices.length > 1" class="scenario-picker">
+            <label for="disguise-scenario">{{ $t('map.scenario') }}</label>
+            <select id="disguise-scenario"
+                    class="form-select control-button"
+                    :value="currentDisguiseVariant ? currentDisguiseVariant.id : ''"
+                    @change="changeScenario">
+                <option v-for="variant in scenarioChoices" :key="variant.id" :value="variant.id">
+                    {{ variant.name }}
+                </option>
+            </select>
+        </div>
     </div>
 </template>
 
@@ -53,7 +64,16 @@ export default {
         game: Object,
         mission: Object,
         disguises: Array,
-        currentDisguise: Object
+        currentDisguise: Object,
+        currentDisguiseVariant: Object
+    },
+    computed: {
+        scenarioChoices() {
+            if (!this.currentDisguise || !this.currentDisguise.variants || this.currentDisguise.variants.length < 2) {
+                return [];
+            }
+            return [...this.currentDisguise.variants].sort((a, b) => a.order - b.order || a.id - b.id);
+        }
     },
     data() {
         return {
@@ -64,6 +84,12 @@ export default {
         changeDisguise(disguise) {
             this.$refs.disguiseToggle.click();
             this.$emit('disguise-selected', disguise);
+        },
+        changeScenario(event) {
+            const variant = this.scenarioChoices.find(item => item.id === parseInt(event.target.value, 10));
+            if (variant) {
+                this.$emit('disguise-variant-selected', variant);
+            }
         }
     }
 }
@@ -218,6 +244,15 @@ export default {
                     border-color: #fff;
                 }
             }
+        }
+    }
+
+    .scenario-picker {
+        margin-top: 8px;
+
+        label {
+            color: #fff;
+            font-weight: bold;
         }
     }
 </style>

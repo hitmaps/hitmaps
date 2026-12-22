@@ -52,6 +52,7 @@ const nodeForEditing = ref(null);
 const nodeForMoving = ref(null);
 const clickedPoint = ref(null);
 const currentDisguise = ref(null);
+const currentDisguiseVariant = ref(null);
 const currentVariant = ref(null);
 const editorState = ref('OFF');
 const polyActive = ref(false);
@@ -302,19 +303,47 @@ function updateActiveMapLayer() {
     // 2. Activate the current one
     map.addLayer(mapLayers[currentFloor.value]);
 }
+function variantKey(variant) {
+    return variant ? variant.id : 0;
+}
+function removeDisguisePolygons(disguise) {
+    if (!disguise || !disguiseAreas[disguise.id]) {
+        return;
+    }
+
+    Object.values(disguiseAreas[disguise.id]).forEach(areas => {
+        areas.forEach(area => area.polygon && area.polygon.removeFrom(map));
+    });
+}
+function storedAreas(disguise, variant) {
+    if (!disguise || !disguiseAreas[disguise.id]) {
+        return [];
+    }
+    return disguiseAreas[disguise.id][variantKey(variant)] || [];
+}
+function areasFor(disguise, variant) {
+    const key = variantKey(variant);
+    if (!disguiseAreas[disguise.id]) {
+        disguiseAreas[disguise.id] = {};
+    }
+    if (!disguiseAreas[disguise.id][key]) {
+        disguiseAreas[disguise.id][key] = [];
+    }
+    return disguiseAreas[disguise.id][key];
+}
 function updateActiveDisguiseLayer(oldDisguise) {
-    // 1. Remove old disguise if need be
-    if (oldDisguise) {
-        disguiseAreas[oldDisguise.id].forEach(area => area.polygon.removeFrom(map));
+    removeDisguisePolygons(oldDisguise);
+    if (!currentDisguise.value) {
+        return;
     }
 
-    if (currentDisguise.value) {
-        // 2. Remove all current disguise layers for the current disguise
-        disguiseAreas[currentDisguise.value.id].forEach(area => area.polygon.removeFrom(map));
-
-        // 3. Add current disguise layers for the current disguise + level
-        disguiseAreas[currentDisguise.value.id].filter(area => area.level === currentFloor.value).forEach(area => area.polygon.addTo(map));
-    }
+    removeDisguisePolygons(currentDisguise.value);
+    storedAreas(currentDisguise.value, currentDisguiseVariant.value)
+        .filter(area => area.level === currentFloor.value && area.polygon)
+        .forEach(area => area.polygon.addTo(map));
+}
+function defaultDisguiseVariant(disguise) {
+    return [...(disguise.variants || [])].sort((a, b) => a.order - b.order || a.id - b.id)[0] || null;
 }
 function updateNodeMarkers() {
     // 1. Remove all items from the map
@@ -737,6 +766,7 @@ function endDraw(e) {
         });
     } else if (editorState.value === 'DISGUISE-REGIONS') {
         data.disguiseId = currentDisguise.value.id;
+        data.variantId = currentDisguiseVariant.value ? currentDisguiseVariant.value.id : null;
         data.type = disguiseRegionType;
 
         pendingDrawingSaves.value++;
@@ -745,7 +775,7 @@ function endDraw(e) {
             body: data
         }).then(resp => {
             vertices = [];
-            disguiseAreas[currentDisguise.value.id].push(buildDisguiseAreaForMap(resp.data));
+            areasFor(currentDisguise.value, currentDisguiseVariant.value).push(buildDisguiseAreaForMap(resp.data));
             toastr.s('Disguise area saved!');
             map.removeLayer(workingLayer);
             workingLayer = null;
@@ -769,7 +799,7 @@ function onPolyDeleted() {
         ArrayHelpers.deleteElementByFilter(foliage.value, x => x.id === deletionItem.value.id);
     } else if (deletionItemType.value === 'disguise-area') {
         deletionItem.value.polygon.removeFrom(map);
-        ArrayHelpers.deleteElementByFilter(disguiseAreas[currentDisguise.value.id], x => x.id === deletionItem.value.id);
+        ArrayHelpers.deleteElementByFilter(areasFor(currentDisguise.value, currentDisguiseVariant.value), x => x.id === deletionItem.value.id);
     }
 
     deletionItemType.value = null;
@@ -781,11 +811,11 @@ function onPolyDeleted() {
 function onDisguiseAreaConverted() {
     deletionItem.value.polygon.removeFrom(map);
     deletionItem.value.type = deletionItem.value.type === 'trespassing' ? 'hostile' : 'trespassing';
-    disguiseAreas[currentDisguise.value.id].push(buildDisguiseAreaForMap(deletionItem.value));
+    buildDisguiseAreaForMap(deletionItem.value);
     deletionItemType.value = null;
     deletionItem.value = null;
     updateNodeMarkers();
-    updateActiveDisguiseLayer();
+    updateActiveDisguiseLayer(currentDisguise.value);
     manageDisguiseAreaModalRef.value.hideModal();
 }
 function onDisguiseSelected(disguise) {
@@ -794,35 +824,122 @@ function onDisguiseSelected(disguise) {
         onEnableDisguiseRegionCreation(disguiseRegionType);
     }
 
-    if (disguise === 'NONE' || disguiseAreas[disguise.id]) {
-        currentDisguise.value = disguise === 'NONE' ? null : disguise;
+    if (disguise === 'NONE') {
+        currentDisguise.value = null;
+        currentDisguiseVariant.value = null;
         return;
     }
 
+    const keepCurrentVariant = currentDisguise.value && currentDisguise.value.id === disguise.id
+        ? currentDisguiseVariant.value
+        : null;
+    loadDisguiseVariant(disguise, keepCurrentVariant || defaultDisguiseVariant(disguise));
+}
+function onDisguiseVariantSelected(variant) {
+    if (!currentDisguise.value || !variant) {
+        return;
+    }
+    if (disguiseRegionType) {
+        onEnableDisguiseRegionCreation(disguiseRegionType);
+    }
+    loadDisguiseVariant(currentDisguise.value, variant);
+}
+let disguiseLoadToken = 0;
+function loadDisguiseVariant(disguise, variant) {
+    const token = ++disguiseLoadToken;
+    const key = variantKey(variant);
+    if (disguiseAreas[disguise.id] && disguiseAreas[disguise.id][key]) {
+        currentDisguiseVariant.value = variant;
+        currentDisguise.value = disguise;
+        return;
+    }
+
+    const query = variant ? `?variantId=${variant.id}` : '';
     useAuthenticatedFetch(`${config.public.apiDomain}/api/games/${route.params.game}`+
         `/locations/${route.params.location}`+
         `/missions/${route.params.mission}` +
-        `/disguise-areas/${disguise.id}`)
+        `/disguise-areas/${disguise.id}${query}`)
         .then(resp => {
-            disguiseAreas[disguise.id] = resp.disguiseAreas;
-            disguiseAreas[disguise.id].forEach(area => buildDisguiseAreaForMap(area));
+            if (token !== disguiseLoadToken) {
+                return;
+            }
+            if (!disguiseAreas[disguise.id]) {
+                disguiseAreas[disguise.id] = {};
+            }
+            disguiseAreas[disguise.id][key] = resp.disguiseAreas;
+            disguiseAreas[disguise.id][key].forEach(area => buildDisguiseAreaForMap(area));
+            currentDisguiseVariant.value = variant;
             currentDisguise.value = disguise;
         }).catch(err => {
-        console.error(err);
-        toastr.e('Failed to retrieve disguise regions!');
-    });
+            console.error(err);
+            toastr.e('Failed to retrieve disguise regions!');
+        });
 }
-function onReplaceDisguiseAreas(newDisguiseAreas) {
-    if (!newDisguiseAreas.length) {
-        // No actual regions, so nothing to do
+function onDisguisesCopied(result) {
+    if (!result || !result.targetDisguiseId) {
         return;
     }
 
-    const disguiseId = newDisguiseAreas[0].disguiseId;
-    disguiseAreas[disguiseId].forEach(area => area.polygon.removeFrom(map));
-    disguiseAreas[disguiseId] = newDisguiseAreas;
-    disguiseAreas[disguiseId].forEach(area => buildDisguiseAreaForMap(area));
-    updateActiveDisguiseLayer();
+    const disguise = disguises.value.find(item => item.id === result.targetDisguiseId);
+    if (disguise) {
+        disguise.variants = result.variants;
+    }
+    removeDisguisePolygons(disguise);
+    delete disguiseAreas[result.targetDisguiseId];
+}
+function onDisguiseVariantCreated(variant) {
+    const disguise = disguises.value.find(item => item.id === variant.disguiseId) || currentDisguise.value;
+    if (!disguise) {
+        return;
+    }
+    if (!disguise.variants) {
+        disguise.variants = [];
+    }
+    disguise.variants.push(variant);
+    loadDisguiseVariant(disguise, variant);
+}
+function onDisguiseVariantRenamed(variant) {
+    const disguise = disguises.value.find(item => item.id === variant.disguiseId);
+    const existing = disguise && disguise.variants && disguise.variants.find(item => item.id === variant.id);
+    if (existing) {
+        existing.name = variant.name;
+        existing.order = variant.order;
+    }
+    if (currentDisguiseVariant.value && currentDisguiseVariant.value.id === variant.id && existing) {
+        currentDisguiseVariant.value = existing;
+    }
+}
+function onDisguiseVariantDeleted(variantId) {
+    const disguise = currentDisguise.value;
+    if (!disguise) {
+        return;
+    }
+    const areas = disguiseAreas[disguise.id] && disguiseAreas[disguise.id][variantId];
+    if (areas) {
+        areas.forEach(area => area.polygon && area.polygon.removeFrom(map));
+        delete disguiseAreas[disguise.id][variantId];
+    }
+    disguise.variants = (disguise.variants || []).filter(item => item.id !== variantId);
+    if (currentDisguiseVariant.value && currentDisguiseVariant.value.id === variantId) {
+        loadDisguiseVariant(disguise, defaultDisguiseVariant(disguise));
+    }
+}
+function onReplaceVariantAreas(areas) {
+    const disguise = currentDisguise.value;
+    const variant = currentDisguiseVariant.value;
+    if (!disguise || !variant) {
+        return;
+    }
+    const existing = disguiseAreas[disguise.id] && disguiseAreas[disguise.id][variant.id];
+    if (existing) {
+        existing.forEach(area => area.polygon && area.polygon.removeFrom(map));
+    }
+    if (!disguiseAreas[disguise.id]) {
+        disguiseAreas[disguise.id] = {};
+    }
+    disguiseAreas[disguise.id][variant.id] = areas || [];
+    disguiseAreas[disguise.id][variant.id].forEach(area => buildDisguiseAreaForMap(area));
+    updateActiveDisguiseLayer(disguise);
 }
 function onVariantSelected(variant) {
     currentVariant.value = variant;
@@ -881,12 +998,12 @@ watch(currentFloor, () => {
 
     updateActiveMapState();
 });
-watch(currentDisguise, (_, old) => {
+watch([currentDisguise, currentDisguiseVariant], (_, [oldDisguise]) => {
     if (!map) {
         return;
     }
 
-    updateActiveDisguiseLayer(old);
+    updateActiveDisguiseLayer(oldDisguise);
 });
 //endregion
 //region Old Refs
@@ -936,6 +1053,7 @@ const moveNodeModalRef = ref(null);
                      :editor-state="editorState"
                      :drawing-active="polyActive"
                      :current-disguise="currentDisguise"
+                     :current-disguise-variant="currentDisguiseVariant"
                      :current-variant="currentVariant"
                      @hide-all="onHideAll"
                      @show-all="onShowAll"
@@ -952,7 +1070,12 @@ const moveNodeModalRef = ref(null);
                      @enable-foliage-creation="onEnableFoliageCreation"
                      @enable-region-creation="onEnableDisguiseRegionCreation"
                      @disguise-selected="onDisguiseSelected"
-                     @replace-disguise-areas="onReplaceDisguiseAreas"
+                     @disguise-variant-selected="onDisguiseVariantSelected"
+                     @disguises-copied="onDisguisesCopied"
+                     @variant-created="onDisguiseVariantCreated"
+                     @variant-renamed="onDisguiseVariantRenamed"
+                     @variant-deleted="onDisguiseVariantDeleted"
+                     @replace-variant-areas="onReplaceVariantAreas"
                      @variant-selected="onVariantSelected" />
             <node-popup :node="nodeForModal"
                         :logged-in="loggedIn"

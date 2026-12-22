@@ -20,6 +20,44 @@
             </select>
         </div>
         <template v-if="currentDisguise !== null">
+            <p v-if="sortedVariants.length === 1">{{ $t('map.scenario') }}: {{ sortedVariants[0].name }}</p>
+            <div v-else-if="sortedVariants.length > 1" class="search-box">
+                <label for="editor-scenario">{{ $t('map.scenario') }}</label>
+                <select id="editor-scenario"
+                        class="form-select control-button"
+                        :value="currentDisguiseVariant ? currentDisguiseVariant.id : ''"
+                        @change="changeVariant">
+                    <option v-for="variant in sortedVariants" :key="variant.id" :value="variant.id">
+                        {{ variant.name }}
+                    </option>
+                </select>
+            </div>
+            <div class="editor-button" @click="openCreate">
+                <h3>
+                    <icon name="fa6-solid:circle-plus"/>
+                    {{ $t('map.new-scenario') }}
+                </h3>
+                <p>{{ $t('map.create-scenario-help') }}</p>
+            </div>
+            <div v-if="canReplaceAreas" class="editor-button" @click="openReplace">
+                <h3>
+                    <icon name="fa6-solid:copy"/>
+                    {{ $t('map.replace-scenario-areas') }}
+                </h3>
+                <p>{{ $t('map.replace-scenario-help') }}</p>
+            </div>
+            <div v-if="currentDisguiseVariant" class="editor-button" @click="openRename">
+                <h3>
+                    <icon name="fa6-solid:pencil"/>
+                    {{ $t('map.rename-scenario') }}
+                </h3>
+            </div>
+            <div v-if="sortedVariants.length > 1" class="editor-button" @click="deleteScenario">
+                <h3>
+                    <icon name="fa6-solid:trash"/>
+                    {{ $t('map.delete-scenario') }}
+                </h3>
+            </div>
             <div class="editor-button"
                  :class="drawingActive && drawingType === 'trespassing' ? 'selected' : ''"
                  @click="initDraw('trespassing')">
@@ -53,7 +91,15 @@
                 {{ $t('map.close-disguise-menu') }}
             </h3>
         </div>
-        <copy-disguise-regions ref="copyDisguiseModal" :disguises="disguises" @replace-disguise-areas="onReplaceDisguiseAreas" />
+        <copy-disguise-regions ref="copyDisguiseModal" :disguises="disguises" @disguises-copied="onDisguisesCopied" />
+        <disguise-variant-modal ref="variantModal"
+                                :disguises="disguises"
+                                :current-disguise="currentDisguise"
+                                :current-disguise-variant="currentDisguiseVariant"
+                                @created="onVariantCreated"
+                                @renamed="onVariantRenamed"
+                                @replaced="onVariantReplaced"
+                                @deleted="onVariantDeleted" />
     </div>
 </template>
 
@@ -63,7 +109,23 @@ export default {
     props: {
         disguises: Array,
         drawingActive: Boolean,
-        currentDisguise: Object
+        currentDisguise: Object,
+        currentDisguiseVariant: Object
+    },
+    computed: {
+        sortedVariants() {
+            if (!this.currentDisguise || !this.currentDisguise.variants) {
+                return [];
+            }
+            return [...this.currentDisguise.variants].sort((a, b) => a.order - b.order || a.id - b.id);
+        },
+        canReplaceAreas() {
+            if (!this.currentDisguiseVariant) {
+                return false;
+            }
+            return (this.disguises || []).some(disguise =>
+                (disguise.variants || []).some(variant => variant.id !== this.currentDisguiseVariant.id));
+        }
     },
     data() {
         return {
@@ -91,8 +153,38 @@ export default {
         initCopyDisguiseModal() {
             this.$refs.copyDisguiseModal.showModal();
         },
-        onReplaceDisguiseAreas(disguiseAreas) {
-            this.$emit('replace-disguise-areas', disguiseAreas);
+        changeVariant(event) {
+            const variant = this.sortedVariants.find(item => item.id === parseInt(event.target.value, 10));
+            if (variant) {
+                this.$emit('disguise-variant-selected', variant);
+            }
+        },
+        openCreate() {
+            this.$refs.variantModal.showCreate();
+        },
+        openReplace() {
+            this.$refs.variantModal.showReplace();
+        },
+        openRename() {
+            this.$refs.variantModal.showRename();
+        },
+        deleteScenario() {
+            this.$refs.variantModal.deleteCurrent();
+        },
+        onDisguisesCopied(result) {
+            this.$emit('disguises-copied', result);
+        },
+        onVariantCreated(variant) {
+            this.$emit('variant-created', variant);
+        },
+        onVariantRenamed(variant) {
+            this.$emit('variant-renamed', variant);
+        },
+        onVariantReplaced(areas) {
+            this.$emit('replace-variant-areas', areas);
+        },
+        onVariantDeleted(variantId) {
+            this.$emit('variant-deleted', variantId);
         }
     },
     watch: {

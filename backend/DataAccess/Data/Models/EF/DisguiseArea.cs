@@ -8,7 +8,7 @@ public class DisguiseArea
     public const string TypeHostile = "hostile";
     
     public int Id { get; set; }
-    public Disguise Disguise { get; set; } = null!;
+    public DisguiseVariant Variant { get; set; } = null!;
     public int Level { get; set; }
     [MaxLength(11)] 
     public string Type { get; set; } = null!;
