@@ -22,7 +22,9 @@ public class HangfireTelemetryFilter : IServerFilter
 
     public void OnPerformed(PerformedContext context)
     {
-        if (context.Items["signoz.activity"] is not Activity activity)
+        // Hangfire's dictionary throws when the key is missing. With SigNoz
+        // off, no activity is stored, so a lookup must not throw.
+        if (!context.Items.TryGetValue("signoz.activity", out var stored) || stored is not Activity activity)
             return;
 
         if (context.Exception is not null)
