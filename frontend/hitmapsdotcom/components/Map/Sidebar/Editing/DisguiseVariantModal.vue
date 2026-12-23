@@ -4,10 +4,11 @@
            ref="innerModal"
            tabindex="-1"
            role="dialog">
+        <p v-if="mode === 'delete'">{{ $t('map.delete-variant-warning') }}</p>
         <div v-if="mode === 'replace'" class="alert alert-warning">
             {{ $t('map.replace-variant-warning') }}
         </div>
-        <div class="form-group" v-if="mode !== 'replace'">
+        <div class="form-group" v-if="mode !== 'replace' && mode !== 'delete'">
             <label for="scenario-name">{{ $t('map.variant-name') }}</label>
             <input id="scenario-name"
                    name="scenario-name"
@@ -16,7 +17,7 @@
                    maxlength="255"
                    required>
         </div>
-        <div class="form-group" v-if="mode !== 'rename'">
+        <div class="form-group" v-if="mode !== 'rename' && mode !== 'delete'">
             <label for="scenario-source">{{ $t('map.copy-from-variant') }}</label>
             <select id="scenario-source"
                     name="scenario-source"
@@ -33,7 +34,13 @@
                 <game-icon icon="failed" font-style="normal" />
                 {{ $t('form.cancel') }}
             </game-button>
-            <game-button type="button" @click="submit">
+            <span v-if="mode === 'delete'" class="delete">
+                <game-button type="button" @click="confirmDelete" :disabled="saving">
+                    <game-icon icon="arrow-right" font-style="normal" />
+                    {{ $t('map.delete') }}
+                </game-button>
+            </span>
+            <game-button v-else type="button" @click="submit" :disabled="saving">
                 <game-icon icon="check" font-style="normal" />
                 {{ mode === 'replace' ? $t('form.copy') : $t('form.save') }}
             </game-button>
@@ -64,7 +71,8 @@ export default {
         return {
             mode: 'create',
             name: '',
-            sourceVariantId: null
+            sourceVariantId: null,
+            saving: false
         }
     },
     computed: {
@@ -74,6 +82,9 @@ export default {
             }
             if (this.mode === 'replace') {
                 return this.$t('map.replace-variant-areas');
+            }
+            if (this.mode === 'delete') {
+                return this.$t('map.delete-variant');
             }
             return this.$t('map.new-variant');
         },
@@ -101,39 +112,65 @@ export default {
     },
     methods: {
         showCreate() {
+            if (this.saving) {
+                return;
+            }
             this.mode = 'create';
+            this.saving = false;
             this.name = '';
             this.sourceVariantId = this.currentDisguiseVariant ? this.currentDisguiseVariant.id : (this.sourceOptions[0] && this.sourceOptions[0].id);
             this.$refs.innerModal.showModal();
         },
         showRename() {
+            if (this.saving) {
+                return;
+            }
             this.mode = 'rename';
+            this.saving = false;
             this.name = this.currentDisguiseVariant ? this.currentDisguiseVariant.name : '';
             this.$refs.innerModal.showModal();
         },
         showReplace() {
+            if (this.saving) {
+                return;
+            }
             this.mode = 'replace';
+            this.saving = false;
             this.sourceVariantId = this.sourceOptions[0] ? this.sourceOptions[0].id : null;
             this.$refs.innerModal.showModal();
         },
         deleteCurrent() {
-            if (!this.currentDisguiseVariant) {
+            if (this.saving || !this.currentDisguiseVariant) {
                 return;
             }
-            if (!window.confirm(this.$t('map.delete-variant-warning'))) {
+            this.mode = 'delete';
+            this.saving = false;
+            this.$refs.innerModal.showModal();
+        },
+        confirmDelete() {
+            if (this.saving || !this.currentDisguiseVariant) {
                 return;
             }
-            useAuthenticatedFetch(`${this.apiDomain}/api/disguise-variants/${this.currentDisguiseVariant.id}`, {
+            this.saving = true;
+            const variantId = this.currentDisguiseVariant.id;
+            useAuthenticatedFetch(`${this.apiDomain}/api/disguise-variants/${variantId}`, {
                 method: 'DELETE'
             }).then(() => {
-                this.$emit('deleted', this.currentDisguiseVariant.id);
+                this.saving = false;
+                this.$emit('deleted', variantId);
                 this.$toastr.s('Variant deleted.');
+                this.hideModal();
             }).catch(err => {
+                this.saving = false;
                 console.error(err);
                 this.$toastr.e('Failed to delete the variant.');
             });
         },
         submit() {
+            if (this.saving) {
+                return;
+            }
+            this.saving = true;
             if (this.mode === 'create') {
                 this.createVariant();
             } else if (this.mode === 'rename') {
@@ -151,10 +188,12 @@ export default {
                     sourceVariantId: this.sourceVariantId
                 }
             }).then(resp => {
+                this.saving = false;
                 this.$emit('created', resp.data);
                 this.$toastr.s('Variant created.');
                 this.hideModal();
             }).catch(err => {
+                this.saving = false;
                 console.error(err);
                 this.$toastr.e(this.errorMessage(err, 'Failed to create the variant.'));
             });
@@ -164,10 +203,12 @@ export default {
                 method: 'PATCH',
                 body: { name: this.name }
             }).then(resp => {
+                this.saving = false;
                 this.$emit('renamed', resp.data);
                 this.$toastr.s('Variant renamed.');
                 this.hideModal();
             }).catch(err => {
+                this.saving = false;
                 console.error(err);
                 this.$toastr.e(this.errorMessage(err, 'Failed to rename the variant.'));
             });
@@ -180,10 +221,12 @@ export default {
                     targetVariantId: this.currentDisguiseVariant.id
                 }
             }).then(resp => {
+                this.saving = false;
                 this.$emit('replaced', resp.data);
                 this.$toastr.s('Variant areas replaced.');
                 this.hideModal();
             }).catch(err => {
+                this.saving = false;
                 console.error(err);
                 this.$toastr.e(this.errorMessage(err, 'Failed to replace the variant areas.'));
             });
@@ -197,3 +240,13 @@ export default {
     }
 }
 </script>
+
+<style lang="scss" scoped>
+.delete > button.game-button.btn-block:not(:disabled) {
+    background: #dc3545;
+
+    &:hover {
+        background: #c82333;
+    }
+}
+</style>

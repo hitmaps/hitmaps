@@ -818,7 +818,7 @@ function onDisguiseAreaConverted() {
     updateActiveDisguiseLayer(currentDisguise.value);
     manageDisguiseAreaModalRef.value.hideModal();
 }
-function onDisguiseSelected(disguise) {
+function onDisguiseSelected(disguise, variant) {
     // Disable disguise editor tools if they're enabled. You can't change a disguise mid-polygon.
     if (disguiseRegionType) {
         onEnableDisguiseRegionCreation(disguiseRegionType);
@@ -830,10 +830,10 @@ function onDisguiseSelected(disguise) {
         return;
     }
 
-    const keepCurrentVariant = currentDisguise.value && currentDisguise.value.id === disguise.id
+    const keepCurrentVariant = !variant && currentDisguise.value && currentDisguise.value.id === disguise.id
         ? currentDisguiseVariant.value
         : null;
-    loadDisguiseVariant(disguise, keepCurrentVariant || defaultDisguiseVariant(disguise));
+    loadDisguiseVariant(disguise, variant || keepCurrentVariant || defaultDisguiseVariant(disguise));
 }
 function onDisguiseVariantSelected(variant) {
     if (!currentDisguise.value || !variant) {

@@ -296,8 +296,8 @@ export default {
         onEnableFoliageCreation() {
             this.$emit('enable-foliage-creation');
         },
-        onDisguiseSelected(disguise) {
-            this.$emit('disguise-selected', disguise);
+        onDisguiseSelected(disguise, variant) {
+            this.$emit('disguise-selected', disguise, variant);
         },
         onDisguiseVariantSelected(variant) {
             this.$emit('disguise-variant-selected', variant);

@@ -91,7 +91,7 @@
             </h3>
             <p>{{ $t('map.click-to-copy-regions') }}</p>
         </div>
-        <div class="editor-button close-menu"
+        <div class="editor-button"
              @click="$emit('launch-editor', 'MENU')">
             <h3>
                 <icon name="fa6-solid:circle-xmark"/>
@@ -287,25 +287,6 @@ export default {
 
         &.region-hostile {
             box-shadow: inset 5px 0 0 #ff3b30;
-        }
-
-        &.close-menu {
-            padding: 12px 16px;
-            text-align: center;
-            background: transparent;
-            border-color: #fb0111;
-            margin-top: 18px;
-            opacity: 1;
-
-            h3 {
-                font-size: 1.05rem;
-                margin: 0;
-            }
-
-            &:hover {
-                background: #fb0111;
-                border-color: #fb0111;
-            }
         }
     }
 
