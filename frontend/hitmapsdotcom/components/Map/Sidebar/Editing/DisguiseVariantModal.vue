@@ -142,7 +142,7 @@ export default {
             this.$refs.innerModal.showModal();
         },
         deleteCurrent() {
-            if (this.saving || !this.currentDisguiseVariant) {
+            if (this.saving || !this.currentDisguiseVariant || this.isDefaultVariant(this.currentDisguiseVariant)) {
                 return;
             }
             this.mode = 'delete';
@@ -150,7 +150,7 @@ export default {
             this.$refs.innerModal.showModal();
         },
         confirmDelete() {
-            if (this.saving || !this.currentDisguiseVariant) {
+            if (this.saving || !this.currentDisguiseVariant || this.isDefaultVariant(this.currentDisguiseVariant)) {
                 return;
             }
             this.saving = true;
@@ -165,7 +165,7 @@ export default {
             }).catch(err => {
                 this.saving = false;
                 console.error(err);
-                this.$toastr.e('Failed to delete the variant.');
+                this.$toastr.e(this.errorMessage(err, 'Failed to delete the variant.'));
             });
         },
         submit() {
@@ -235,6 +235,11 @@ export default {
         },
         variantLabel(name) {
             return name === 'Ambient' ? 'Default' : name;
+        },
+        isDefaultVariant(variant) {
+            const variants = [...(this.currentDisguise && this.currentDisguise.variants || [])]
+                .sort((a, b) => a.order - b.order || a.id - b.id);
+            return variants.length > 0 && variants[0].id === variant.id;
         },
         errorMessage(err, fallback) {
             return err && err.data && err.data.message ? err.data.message : fallback;

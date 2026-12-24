@@ -284,6 +284,15 @@ public class DisguiseService : IDisguiseService
             .Include(x => x.Disguise)
             .ThenInclude(x => x.Variants)
             .First(x => x.Id == variantId);
+        var defaultVariant = variant.Disguise.Variants
+            .OrderBy(x => x.Order)
+            .ThenBy(x => x.Id)
+            .First();
+        if (variant.Id == defaultVariant.Id)
+        {
+            throw new DisguiseVariantException("The default variant cannot be deleted.");
+        }
+
         if (variant.Disguise.Variants.Count <= 1)
         {
             throw new DisguiseVariantException("A disguise must keep at least one variant.");

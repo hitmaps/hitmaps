@@ -54,7 +54,7 @@
                         {{ $t('map.rename-variant') }}
                     </h3>
                 </div>
-                <div v-if="sortedVariants.length > 1" class="editor-button" @click="deleteScenario">
+                <div v-if="canDeleteVariant" class="editor-button" @click="deleteScenario">
                     <h3>
                         <icon name="fa6-solid:trash"/>
                         {{ $t('map.delete-variant') }}
@@ -124,6 +124,12 @@ export default {
                 return [];
             }
             return [...this.currentDisguise.variants].sort((a, b) => a.order - b.order || a.id - b.id);
+        },
+        canDeleteVariant() {
+            if (this.sortedVariants.length < 2 || !this.currentDisguiseVariant) {
+                return false;
+            }
+            return this.currentDisguiseVariant.id !== this.sortedVariants[0].id;
         },
         canReplaceAreas() {
             if (!this.currentDisguiseVariant) {
