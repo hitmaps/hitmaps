@@ -39,6 +39,8 @@ public class OpenApiDocumentTests
         Assert.That(pathNames, Does.Not.Contain("/api/nodes"));
         Assert.That(pathNames, Does.Not.Contain("/api/disguise-areas"));
         Assert.That(pathNames, Does.Not.Contain("/api/disguise-areas/copy"));
+        Assert.That(pathNames, Does.Not.Contain("/api/disguise-variants"));
+        Assert.That(pathNames, Does.Not.Contain("/api/disguise-variants/replace-areas"));
         Assert.That(pathNames, Does.Not.Contain("/api/foliage"));
         Assert.That(pathNames, Does.Not.Contain("/api/ledges"));
         Assert.That(pathNames, Does.Not.Contain("/error"));
@@ -56,5 +58,8 @@ public class OpenApiDocumentTests
         Assert.That(schemas.TryGetProperty("CreateEditNodeModel", out _), Is.False);
         Assert.That(schemas.TryGetProperty("LoginModel", out _), Is.False);
         Assert.That(schemas.TryGetProperty("NotificationRequestModel", out _), Is.False);
+        Assert.That(schemas.TryGetProperty("DisguiseViewModel", out var disguiseSchema), Is.True);
+        Assert.That(disguiseSchema.GetProperty("properties").TryGetProperty("variants", out _), Is.True);
+        Assert.That(schemas.TryGetProperty("CreateDisguiseVariantModel", out _), Is.False);
     }
 }

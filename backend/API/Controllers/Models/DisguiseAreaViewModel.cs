@@ -7,6 +7,8 @@ public class DisguiseAreaViewModel
 {
     public int Id { get; set; }
     public int DisguiseId { get; set; }
+    /// <summary>Variant these regions belong to.</summary>
+    public int VariantId { get; set; }
     public int Level { get; set; }
     /// <summary>Polygon corners as <c>latitude,longitude</c> strings.</summary>
     public List<string> Vertices { get; set; } = new();
@@ -17,7 +19,8 @@ public class DisguiseAreaViewModel
         return new DisguiseAreaViewModel
         {
             Id = disguiseArea.Id,
-            DisguiseId = disguiseArea.Disguise.Id,
+            DisguiseId = disguiseArea.Variant.Disguise.Id,
+            VariantId = disguiseArea.Variant.Id,
             Level = disguiseArea.Level,
             Type = disguiseArea.Type,
             Vertices = disguiseArea.Vertices.Select(x => $"{x.Latitude},{x.Longitude}").ToList()

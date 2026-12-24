@@ -47,10 +47,14 @@ public class DisguiseAreaController : ApiControllerBase
             });
         }
 
-        var disguiseAreas = disguiseService.CopyDisguiseAreas(copyDisguiseAreasModel);
-        return Ok(new AuthenticatedViewModel<List<DisguiseAreaViewModel>>
+        var variants = disguiseService.CopyDisguiseAreas(copyDisguiseAreasModel);
+        return Ok(new AuthenticatedViewModel<CopiedDisguiseVariantsViewModel>
         {
-            Data = disguiseAreas.Select(DisguiseAreaViewModel.FromDbModel).ToList(),
+            Data = new CopiedDisguiseVariantsViewModel
+            {
+                TargetDisguiseId = copyDisguiseAreasModel.TargetDisguise,
+                Variants = variants.Select(DisguiseVariantViewModel.FromDbModel).ToList()
+            },
             Token = authenticationService.RefreshToken(GetCurrentUserId())
         });
     }
