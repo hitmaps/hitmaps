@@ -10,7 +10,7 @@
                      aria-controls="body-digsuies">
                     <icon name="fa6-regular:user"/>
                     <span class="disguise-text">
-                        {{ currentDisguise === null ? $t('map.disguises') : currentDisguise.name }}
+                        {{ currentDisguise === null ? $t('map.disguises') : disguiseLabel(currentDisguise) }}
                     </span>
                     <span class="carets">
                         <icon class="caret-down" name="fa6-solid:caret-down"/>
@@ -37,6 +37,16 @@
                                     <template v-slot:suitName>{{ disguise.name }}</template>
                                 </i18n-t>
                                 <p class="disguise-info" v-else>{{ disguise.name }}</p>
+                                <div v-if="sortedVariants(disguise).length > 1" class="variant-row" @click.stop>
+                                    <button v-for="variant in sortedVariants(disguise)"
+                                            :key="variant.id"
+                                            type="button"
+                                            class="variant-choice"
+                                            :class="{ active: isCurrentVariant(disguise, variant) }"
+                                            @click="pickVariant(disguise, variant)">
+                                        {{ variantLabel(variant.name) }}
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -53,7 +63,8 @@ export default {
         game: Object,
         mission: Object,
         disguises: Array,
-        currentDisguise: Object
+        currentDisguise: Object,
+        currentDisguiseVariant: Object
     },
     data() {
         return {
@@ -61,9 +72,32 @@ export default {
         }
     },
     methods: {
+        variantLabel(name) {
+            return name === 'Ambient' ? 'Default' : name;
+        },
+        sortedVariants(disguise) {
+            return [...(disguise && disguise.variants || [])].sort((a, b) => a.order - b.order || a.id - b.id);
+        },
+        disguiseLabel(disguise) {
+            const variants = this.sortedVariants(disguise);
+            if (variants.length < 2 || !this.currentDisguiseVariant) {
+                return disguise.name;
+            }
+            return `${disguise.name} · ${this.variantLabel(this.currentDisguiseVariant.name)}`;
+        },
+        isCurrentVariant(disguise, variant) {
+            return this.currentDisguise
+                && this.currentDisguise.id === disguise.id
+                && this.currentDisguiseVariant
+                && this.currentDisguiseVariant.id === variant.id;
+        },
         changeDisguise(disguise) {
             this.$refs.disguiseToggle.click();
             this.$emit('disguise-selected', disguise);
+        },
+        pickVariant(disguise, variant) {
+            this.$refs.disguiseToggle.click();
+            this.$emit('disguise-selected', disguise, variant);
         }
     }
 }
@@ -130,6 +164,10 @@ export default {
 
                 .disguise-text {
                     margin-left: 5px;
+                    min-width: 0;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
                 }
             }
 
@@ -218,6 +256,30 @@ export default {
                     border-color: #fff;
                 }
             }
+        }
+    }
+
+    .variant-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 8px;
+    }
+
+    .variant-choice {
+        border: 2px solid rgba(255, 255, 255, 0.55);
+        background: rgba(0, 0, 0, 0.55);
+        color: #fff;
+        border-radius: 3px;
+        padding: 2px 8px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        cursor: pointer;
+
+        &.active,
+        &:hover {
+            border-color: #fff;
+            background: rgba(0, 0, 0, 0.8);
         }
     }
 </style>

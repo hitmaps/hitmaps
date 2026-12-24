@@ -44,21 +44,22 @@ public class DisguiseController : ApiControllerBase
         }
     }
 
-    /// <summary>Lists map regions for one disguise.</summary>
+    /// <summary>Lists map regions for one disguise variant.</summary>
     /// <param name="game">Game slug. Present in the path for consistency; the disguise id selects the data.</param>
     /// <param name="location">Location slug. Present in the path for consistency.</param>
     /// <param name="mission">Mission slug. Present in the path for consistency.</param>
     /// <param name="disguiseId">Disguise id from the disguises endpoint.</param>
-    /// <response code="200">Regions for that disguise. An unknown id returns an empty list.</response>
+    /// <param name="variantId">Variant id from the disguise. Omit it to use the default variant, which is the first one.</param>
+    /// <response code="200">Regions for that variant. An unknown disguise or variant id returns an empty list.</response>
     [HttpGet]
     [Route("games/{game}/locations/{location}/missions/{mission}/disguise-areas/{disguiseId}")]
     [Tags("Disguises")]
     [ProducesResponseType<DisguiseAreaListResponse>(StatusCodes.Status200OK)]
-    public IActionResult GetDisguiseAreas(string game, string location, string mission, int disguiseId)
+    public IActionResult GetDisguiseAreas(string game, string location, string mission, int disguiseId, [FromQuery] int? variantId)
     {
         return Ok(new DisguiseAreaListResponse
         {
-            DisguiseAreas = disguiseService.GetDisguiseAreas(disguiseId)
+            DisguiseAreas = disguiseService.GetDisguiseAreas(disguiseId, variantId)
                 .Select(DisguiseAreaViewModel.FromDbModel)
                 .ToList()
         });

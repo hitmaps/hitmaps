@@ -12,5 +12,5 @@ public class Disguise
     public string Image { get; set; } = null!;
     public int Order { get; set; }
     public bool Suit { get; set; }
-    public List<DisguiseArea> DisguiseAreas { get; set; } = new();
+    public List<DisguiseVariant> Variants { get; set; } = new();
 }

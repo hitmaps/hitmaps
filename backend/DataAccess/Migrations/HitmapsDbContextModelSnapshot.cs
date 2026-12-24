@@ -17,7 +17,7 @@ namespace DataAccess.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.11")
+                .HasAnnotation("ProductVersion", "10.0.1")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -64,9 +64,6 @@ namespace DataAccess.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("DisguiseId")
-                        .HasColumnType("int");
-
                     b.Property<int>("Level")
                         .HasColumnType("int");
 
@@ -75,9 +72,12 @@ namespace DataAccess.Migrations
                         .HasMaxLength(11)
                         .HasColumnType("nvarchar(11)");
 
+                    b.Property<int>("VariantId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("DisguiseId");
+                    b.HasIndex("VariantId");
 
                     b.ToTable("DisguiseArea", (string)null);
                 });
@@ -108,6 +108,32 @@ namespace DataAccess.Migrations
                     b.HasIndex("DisguiseAreaId");
 
                     b.ToTable("DisguiseAreaVertex", (string)null);
+                });
+
+            modelBuilder.Entity("DataAccess.Data.Models.EF.DisguiseVariant", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("DisguiseId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DisguiseId");
+
+                    b.ToTable("DisguiseVariant", (string)null);
                 });
 
             modelBuilder.Entity("DataAccess.Data.Models.EF.ElusiveTarget", b =>
@@ -901,13 +927,13 @@ namespace DataAccess.Migrations
 
             modelBuilder.Entity("DataAccess.Data.Models.EF.DisguiseArea", b =>
                 {
-                    b.HasOne("DataAccess.Data.Models.EF.Disguise", "Disguise")
+                    b.HasOne("DataAccess.Data.Models.EF.DisguiseVariant", "Variant")
                         .WithMany("DisguiseAreas")
-                        .HasForeignKey("DisguiseId")
+                        .HasForeignKey("VariantId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Disguise");
+                    b.Navigation("Variant");
                 });
 
             modelBuilder.Entity("DataAccess.Data.Models.EF.DisguiseAreaVertex", b =>
@@ -919,6 +945,17 @@ namespace DataAccess.Migrations
                         .IsRequired();
 
                     b.Navigation("DisguiseArea");
+                });
+
+            modelBuilder.Entity("DataAccess.Data.Models.EF.DisguiseVariant", b =>
+                {
+                    b.HasOne("DataAccess.Data.Models.EF.Disguise", "Disguise")
+                        .WithMany("Variants")
+                        .HasForeignKey("DisguiseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Disguise");
                 });
 
             modelBuilder.Entity("DataAccess.Data.Models.EF.ElusiveTarget", b =>
@@ -1059,12 +1096,17 @@ namespace DataAccess.Migrations
 
             modelBuilder.Entity("DataAccess.Data.Models.EF.Disguise", b =>
                 {
-                    b.Navigation("DisguiseAreas");
+                    b.Navigation("Variants");
                 });
 
             modelBuilder.Entity("DataAccess.Data.Models.EF.DisguiseArea", b =>
                 {
                     b.Navigation("Vertices");
+                });
+
+            modelBuilder.Entity("DataAccess.Data.Models.EF.DisguiseVariant", b =>
+                {
+                    b.Navigation("DisguiseAreas");
                 });
 
             modelBuilder.Entity("DataAccess.Data.Models.EF.Foliage", b =>

@@ -89,8 +89,9 @@ export default {
                 method: 'POST',
                 body: data
             }).then(resp => {
-                this.$emit('replace-disguise-areas', resp);
+                this.$emit('disguises-copied', resp.data);
                 this.$toastr.s('Disguise areas copied!');
+                this.hideModal();
             }).catch(err => {
                 console.error(err);
                 this.$toastr.e('Failed to copy disguise areas!');
