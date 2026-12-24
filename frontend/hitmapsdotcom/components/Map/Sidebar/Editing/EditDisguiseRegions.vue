@@ -20,21 +20,20 @@
             </select>
         </div>
         <template v-if="currentDisguise !== null">
+            <div v-if="sortedVariants.length > 1" class="search-box">
+                <label class="visually-hidden" for="editor-scenario">{{ $t('map.variant') }}</label>
+                <select id="editor-scenario"
+                        class="form-select control-button"
+                        :value="currentDisguiseVariant ? currentDisguiseVariant.id : ''"
+                        @change="changeVariant">
+                    <option v-for="variant in sortedVariants" :key="variant.id" :value="variant.id">
+                        {{ variantLabel(variant.name) }}
+                    </option>
+                </select>
+            </div>
             <section class="menu-group variant-group">
                 <h4 id="variant-heading" class="group-label">{{ $t('map.variant-section') }}</h4>
                 <p v-if="sortedVariants.length === 1" class="current-name">{{ variantLabel(sortedVariants[0].name) }}</p>
-                <div v-else-if="sortedVariants.length > 1" class="search-box">
-                    <label class="visually-hidden" for="editor-scenario">{{ $t('map.variant') }}</label>
-                    <select id="editor-scenario"
-                            class="form-select control-button"
-                            aria-labelledby="variant-heading"
-                            :value="currentDisguiseVariant ? currentDisguiseVariant.id : ''"
-                            @change="changeVariant">
-                        <option v-for="variant in sortedVariants" :key="variant.id" :value="variant.id">
-                            {{ variantLabel(variant.name) }}
-                        </option>
-                    </select>
-                </div>
                 <div class="editor-button" @click="openCreate">
                     <h3>
                         <icon name="fa6-solid:circle-plus"/>
