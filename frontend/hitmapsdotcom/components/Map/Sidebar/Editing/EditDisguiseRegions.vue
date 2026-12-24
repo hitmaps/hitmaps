@@ -22,7 +22,7 @@
         <template v-if="currentDisguise !== null">
             <section class="menu-group variant-group">
                 <h4 id="variant-heading" class="group-label">{{ $t('map.variant-section') }}</h4>
-                <p v-if="sortedVariants.length === 1" class="current-name">{{ sortedVariants[0].name }}</p>
+                <p v-if="sortedVariants.length === 1" class="current-name">{{ variantLabel(sortedVariants[0].name) }}</p>
                 <div v-else-if="sortedVariants.length > 1" class="search-box">
                     <label class="visually-hidden" for="editor-scenario">{{ $t('map.variant') }}</label>
                     <select id="editor-scenario"
@@ -31,31 +31,31 @@
                             :value="currentDisguiseVariant ? currentDisguiseVariant.id : ''"
                             @change="changeVariant">
                         <option v-for="variant in sortedVariants" :key="variant.id" :value="variant.id">
-                            {{ variant.name }}
+                            {{ variantLabel(variant.name) }}
                         </option>
                     </select>
                 </div>
-                <div class="editor-button variant-action" @click="openCreate">
+                <div class="editor-button" @click="openCreate">
                     <h3>
                         <icon name="fa6-solid:circle-plus"/>
                         {{ $t('map.new-variant') }}
                     </h3>
                     <p>{{ $t('map.create-variant-help') }}</p>
                 </div>
-                <div v-if="canReplaceAreas" class="editor-button variant-action" @click="openReplace">
+                <div v-if="canReplaceAreas" class="editor-button" @click="openReplace">
                     <h3>
                         <icon name="fa6-solid:copy"/>
                         {{ $t('map.replace-variant-areas') }}
                     </h3>
                     <p>{{ $t('map.replace-variant-help') }}</p>
                 </div>
-                <div v-if="currentDisguiseVariant" class="editor-button variant-action" @click="openRename">
+                <div v-if="currentDisguiseVariant" class="editor-button" @click="openRename">
                     <h3>
                         <icon name="fa6-solid:pencil"/>
                         {{ $t('map.rename-variant') }}
                     </h3>
                 </div>
-                <div v-if="sortedVariants.length > 1" class="editor-button variant-action" @click="deleteScenario">
+                <div v-if="sortedVariants.length > 1" class="editor-button" @click="deleteScenario">
                     <h3>
                         <icon name="fa6-solid:trash"/>
                         {{ $t('map.delete-variant') }}
@@ -64,7 +64,7 @@
             </section>
             <section class="menu-group region-group">
                 <h4 class="group-label">{{ $t('map.region-section') }}</h4>
-                <div class="editor-button region-trespassing"
+                <div class="editor-button"
                      :class="drawingActive && drawingType === 'trespassing' ? 'selected' : ''"
                      @click="initDraw('trespassing')">
                     <h3>
@@ -73,7 +73,7 @@
                     </h3>
                     <p>{{ $t('map.toggle-trespassing-builder') }}</p>
                 </div>
-                <div class="editor-button region-hostile"
+                <div class="editor-button"
                      :class="drawingActive && drawingType === 'hostile' ? 'selected' : ''"
                      @click="initDraw('hostile')">
                     <h3>
@@ -159,6 +159,9 @@ export default {
         },
         initCopyDisguiseModal() {
             this.$refs.copyDisguiseModal.showModal();
+        },
+        variantLabel(name) {
+            return name === 'Ambient' ? 'Default' : name;
         },
         changeVariant(event) {
             const variant = this.sortedVariants.find(item => item.id === parseInt(event.target.value, 10));
@@ -275,18 +278,6 @@ export default {
             cursor: pointer;
             opacity: 1;
             border-color: #fff;
-        }
-
-        &.variant-action {
-            box-shadow: inset 5px 0 0 #c5cad3;
-        }
-
-        &.region-trespassing {
-            box-shadow: inset 5px 0 0 #ffe14a;
-        }
-
-        &.region-hostile {
-            box-shadow: inset 5px 0 0 #ff3b30;
         }
     }
 

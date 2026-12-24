@@ -44,7 +44,7 @@
                                             class="variant-choice"
                                             :class="{ active: isCurrentVariant(disguise, variant) }"
                                             @click="pickVariant(disguise, variant)">
-                                        {{ variant.name }}
+                                        {{ variantLabel(variant.name) }}
                                     </button>
                                 </div>
                             </div>
@@ -72,6 +72,9 @@ export default {
         }
     },
     methods: {
+        variantLabel(name) {
+            return name === 'Ambient' ? 'Default' : name;
+        },
         sortedVariants(disguise) {
             return [...(disguise && disguise.variants || [])].sort((a, b) => a.order - b.order || a.id - b.id);
         },
@@ -80,7 +83,7 @@ export default {
             if (variants.length < 2 || !this.currentDisguiseVariant) {
                 return disguise.name;
             }
-            return `${disguise.name} · ${this.currentDisguiseVariant.name}`;
+            return `${disguise.name} · ${this.variantLabel(this.currentDisguiseVariant.name)}`;
         },
         isCurrentVariant(disguise, variant) {
             return this.currentDisguise

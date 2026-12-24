@@ -4,7 +4,9 @@
            ref="innerModal"
            tabindex="-1"
            role="dialog">
-        <p v-if="mode === 'delete'">{{ $t('map.delete-variant-warning') }}</p>
+        <i18n-t v-if="mode === 'delete'" keypath="map.delete-variant-warning" tag="p">
+            <template #variantName><strong>{{ variantLabel(currentDisguiseVariant && currentDisguiseVariant.name) }}</strong></template>
+        </i18n-t>
         <div v-if="mode === 'replace'" class="alert alert-warning">
             {{ $t('map.replace-variant-warning') }}
         </div>
@@ -103,7 +105,7 @@ export default {
                     }
                     options.push({
                         id: variant.id,
-                        label: this.mode === 'create' ? variant.name : `${disguiseName} — ${variant.name}`
+                        label: this.mode === 'create' ? this.variantLabel(variant.name) : `${disguiseName} — ${this.variantLabel(variant.name)}`
                     });
                 });
             });
@@ -127,7 +129,7 @@ export default {
             }
             this.mode = 'rename';
             this.saving = false;
-            this.name = this.currentDisguiseVariant ? this.currentDisguiseVariant.name : '';
+            this.name = this.currentDisguiseVariant ? this.variantLabel(this.currentDisguiseVariant.name) : '';
             this.$refs.innerModal.showModal();
         },
         showReplace() {
@@ -230,6 +232,9 @@ export default {
                 console.error(err);
                 this.$toastr.e(this.errorMessage(err, 'Failed to replace the variant areas.'));
             });
+        },
+        variantLabel(name) {
+            return name === 'Ambient' ? 'Default' : name;
         },
         errorMessage(err, fallback) {
             return err && err.data && err.data.message ? err.data.message : fallback;

@@ -377,7 +377,7 @@
         "replace-variant-warning": "This removes the areas on the variant you are editing, then copies the areas from the variant you pick.",
         "rename-variant": "Rename Variant",
         "delete-variant": "Delete Variant",
-        "delete-variant-warning": "Delete this variant and its areas?",
+        "delete-variant-warning": "Delete variant {variantName} and its areas?",
         "levels-slash-items": "Levels / Items",
         "other-variants": "Other Mission Variants",
         "convert-to-x": "Convert to {type}",
